@@ -127,6 +127,7 @@ Until I get FP Castle formally launched as a company I am accepting "members in 
 * Edwin Brady
 * Eli T. Drumm
 * Eric Eide
+* Eric Rodriguez Boidi
 * Erik Meijer
 * Erik Riedel
 * Ezra Cooper
