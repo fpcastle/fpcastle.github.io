@@ -1,0 +1,59 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+# A new push to the same PR cancels the review that is still running.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Only review PRs opened by satnam6502.
+    if: github.event.pull_request.user.login == 'satnam6502'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # Set one of these repository secrets (whichever is set is used).
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Post as github-actions[bot] with this job's token, so the Claude
+          # GitHub App does not need to be installed on the org.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            This repository is the Jekyll source for the fpcastle.com website,
+            hosted on GitHub Pages. The PR branch is already checked out in the
+            current working directory. Use `gh pr diff` to see the change.
+
+            Review the change for:
+            - Broken Markdown, Liquid or HTML that would break the Jekyll build
+              or render incorrectly (front matter, layouts, includes, _config.yml)
+            - Broken or malformed links and image paths
+            - Typos and grammatical errors
+            - Anything else that is clearly a mistake
+
+            The site is deliberately humorous: do not comment on tone, jokes or
+            style choices. Skip nits; report only things worth fixing.
+
+            Use `mcp__github_inline_comment__create_inline_comment` (with
+            `confirmed: true`) for issues on specific lines. Use `gh pr comment`
+            for one short top-level summary. If you find nothing worth fixing,
+            post a single top-level comment saying so. Only post GitHub
+            comments; don't submit review text as messages.
+
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
