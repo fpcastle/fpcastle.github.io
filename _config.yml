@@ -6,6 +6,21 @@ footer-links:
   twitter: satnam6502
 plugins:
   - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-redirect-from
+# Don't also publish the raw source of front-matterless Markdown pages
+# (e.g. /index.md alongside /), which Google flags as duplicates.
+optional_front_matter:
+  remove_originals: true
+# Repository files that are not part of the website.
+exclude:
+  - README.md
+  - LICENSE
+  - CNAME
+  - Gemfile
+  - Gemfile.lock
+redirect_from:
+  json: false
 logo: castle.jpg
 twitter:
   username: satnam6502

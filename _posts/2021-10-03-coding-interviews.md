@@ -1,6 +1,7 @@
 ---
 layout: personal
 title: Advice for Whiteboard Coding Interviews
+redirect_from: /interviewing/
 tags:
   author: satnam_singh
 ---
